@@ -9,6 +9,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -53,17 +54,20 @@ function sendTrackingEvent(eventName: string, customData: Record<string, unknown
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
+    <div className="aurora animate-page-in relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      <div className="dot-pattern pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+      <div className="surface-card relative max-w-md rounded-[28px] px-8 py-12 text-center">
+        <h1 className="text-gradient-primary font-display text-8xl font-extrabold tracking-tight">
+          404
+        </h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
-        <div className="mt-6">
+        <div className="mt-8">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="btn-primary inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
           >
             Go home
           </Link>
@@ -81,27 +85,28 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="aurora animate-page-in relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      <div className="dot-pattern pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+      <div className="surface-card relative max-w-md rounded-[28px] px-8 py-12 text-center">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
           This page didn't load
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="btn-primary inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="btn-ghost inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
           >
             Go home
           </a>
@@ -123,8 +128,12 @@ function FloatingWhatsApp() {
       rel="noopener noreferrer"
       onClick={handleWhatsAppClick}
       aria-label="Chat on WhatsApp"
-      className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/30 transition-transform duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2 focus:ring-offset-background"
+      className="group fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_32px_-8px_rgba(37,211,102,0.55)] ring-1 ring-white/20 transition-transform duration-300 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-background md:bottom-6 md:right-6"
     >
+      <span
+        aria-hidden
+        className="animate-ping-soft absolute inset-0 -z-10 rounded-full bg-[#25D366]/60"
+      />
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 32 32"
@@ -182,7 +191,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap",
       },
     ],
     scripts: [
@@ -233,9 +242,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
-      <Toaster />
-      <FloatingWhatsApp />
+      <MotionConfig reducedMotion="user">
+        <Outlet />
+        <Toaster />
+        <FloatingWhatsApp />
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

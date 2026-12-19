@@ -19,6 +19,8 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { CASE_STUDIES, getCaseStudy } from "@/lib/case-studies";
+import { ScrollProgress } from "@/components/fx/scroll-progress";
+import { spotlightMove } from "@/components/fx/spotlight";
 import { BarChart, CountUp, DonutChart, LineChart } from "@/components/case-study/charts";
 
 export const Route = createFileRoute("/case-study/$id")({
@@ -128,7 +130,8 @@ function CaseStudyPage() {
   const nextStudy = CASE_STUDIES[nextIdx];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="animate-page-in min-h-screen bg-background text-foreground">
+      <ScrollProgress />
       <TopBar />
       <Hero study={study} />
 
@@ -137,25 +140,18 @@ function CaseStudyPage() {
           {/* Sticky TOC */}
           <aside className="hidden lg:block">
             <div className="sticky top-28">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
-                On this page
-              </p>
-              <ul className="mt-4 space-y-1.5 text-sm">
+              <p className="eyebrow">On this page</p>
+              <ul className="mt-5 space-y-1 border-l border-hairline text-sm">
                 {TOC.map((t) => (
                   <li key={t.id}>
                     <button
                       onClick={() => scrollTo(t.id)}
-                      className={`group flex w-full items-center gap-2 rounded-lg border border-transparent px-3 py-1.5 text-left transition ${
+                      className={`group -ml-px flex w-full items-center gap-2.5 border-l-2 px-4 py-1.5 text-left transition ${
                         active === t.id
-                          ? "border-primary/30 bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:text-foreground"
+                          ? "border-primary bg-gradient-to-r from-primary/10 to-transparent font-medium text-primary"
+                          : "border-transparent text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                       }`}
                     >
-                      <span
-                        className={`h-1 w-1 rounded-full transition ${
-                          active === t.id ? "bg-primary" : "bg-hairline group-hover:bg-foreground/40"
-                        }`}
-                      />
                       {t.label}
                     </button>
                   </li>
@@ -192,12 +188,12 @@ function CaseStudyPage() {
 
 function TopBar() {
   return (
-    <div className="sticky top-0 z-40 border-b border-hairline/70 bg-background/70 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <div className="glass sticky top-0 z-40 !border-x-0 !border-t-0 border-b border-hairline/70">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-3.5">
         <Link
           to="/"
           hash="case-study"
-          className="group flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
+          className="group flex items-center gap-2 rounded-full py-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" />
           Back to Case Studies
@@ -205,7 +201,7 @@ function TopBar() {
         <Link
           to="/"
           hash="contact"
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-glow-sm transition hover:brightness-105"
+          className="btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
         >
           Work with Faisal
           <ArrowRight className="h-3.5 w-3.5" />
@@ -218,29 +214,29 @@ function TopBar() {
 function Hero({ study }: { study: (typeof CASE_STUDIES)[number] }) {
   return (
     <section className="relative overflow-hidden border-b border-hairline">
-      <div className="pointer-events-none absolute -top-32 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-primary/15 blur-[160px]" />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #FCA311 1px, transparent 0)", backgroundSize: "36px 36px" }} />
+      <div className="aurora pointer-events-none absolute inset-0" />
+      <div className="dot-pattern pointer-events-none absolute inset-0 opacity-50" />
       <div className="relative mx-auto max-w-7xl px-6 py-20 md:py-28">
         <motion.div initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}>
           <motion.div variants={fadeUp} className="flex items-center gap-3">
-            <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">
+            <span className="rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">
               Case {study.id}
             </span>
             <span className="text-xs text-muted-foreground">{study.tag}</span>
           </motion.div>
           <motion.h1
             variants={fadeUp}
-            className="mt-6 max-w-4xl font-display text-4xl font-extrabold leading-[1.05] md:text-6xl"
+            className="mt-6 max-w-4xl font-display text-4xl font-extrabold leading-[1.05] md:text-6xl lg:text-7xl"
           >
             {study.title}
           </motion.h1>
-          <motion.p variants={fadeUp} className="mt-6 max-w-2xl text-lg text-muted-foreground">
+          <motion.p variants={fadeUp} className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
             {study.subtitle}
           </motion.p>
 
           <motion.div variants={fadeUp} className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
             {study.stats.map((s) => (
-              <div key={s.v} className="rounded-2xl border border-hairline bg-surface/60 p-5">
+              <div key={s.v} className="surface-card rounded-2xl p-5">
                 <div className="font-display text-2xl font-extrabold text-foreground md:text-3xl">
                   {s.k}
                 </div>
@@ -249,8 +245,8 @@ function Hero({ study }: { study: (typeof CASE_STUDIES)[number] }) {
                 </div>
               </div>
             ))}
-            <div className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
-              <div className="font-display text-2xl font-extrabold text-primary md:text-3xl">
+            <div className="border-beam rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/20 to-primary/5 p-5">
+              <div className="text-gradient-primary font-display text-2xl font-extrabold md:text-3xl">
                 {study.headline.split(" ")[0]}
               </div>
               <div className="mt-1 text-[10px] uppercase tracking-wider text-primary/80">
@@ -283,15 +279,13 @@ function Section({
       <Reveal>
         <div className="flex items-center gap-3">
           {Icon && (
-            <span className="grid h-9 w-9 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
-              <Icon className="h-4 w-4" />
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary/25 to-primary/5 text-primary shadow-[var(--shadow-glow-sm)] ring-1 ring-inset ring-primary/30">
+              <Icon className="h-5 w-5" />
             </span>
           )}
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
-              {eyebrow}
-            </p>
-            <h2 className="mt-1 font-display text-3xl font-bold leading-tight md:text-4xl">
+            <p className="eyebrow">{eyebrow}</p>
+            <h2 className="mt-2 font-display text-3xl font-bold leading-tight md:text-4xl">
               {title}
             </h2>
           </div>
@@ -313,7 +307,8 @@ function Card({
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 260, damping: 22 }}
-      className={`rounded-2xl border border-hairline bg-surface/60 p-6 ${className}`}
+      onPointerMove={spotlightMove}
+      className={`surface-card spotlight rounded-2xl p-6 transition-[border-color,box-shadow] duration-300 hover:border-primary/35 hover:shadow-card-hover ${className}`}
     >
       {children}
     </motion.div>
