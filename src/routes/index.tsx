@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { motion, type Variants } from "framer-motion";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import {
   ArrowRight,
   Menu,
+  X,
   MapPin,
   Mail,
   Phone,
@@ -20,6 +21,8 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import portrait from "@/assets/faisal-portrait.jpg";
+import { ScrollProgress } from "@/components/fx/scroll-progress";
+import { spotlightMove } from "@/components/fx/spotlight";
 
 // Helper function to hash personal data with SHA-256 for Meta Conversions API
 async function sha256(value: string): Promise<string> {
@@ -160,7 +163,7 @@ const MARQUEE_ITEMS = [
 
 function Landing() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="animate-page-in min-h-screen bg-background text-foreground">
       <Header />
       <main>
         <Hero />
@@ -182,20 +185,20 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto mb-14 flex max-w-7xl items-center gap-4 px-6"
+      className="mx-auto mb-14 flex max-w-7xl items-center gap-5 px-6"
     >
       <motion.span
-        className="h-px flex-1 bg-hairline origin-right"
+        className="h-px flex-1 origin-right bg-gradient-to-l from-hairline to-transparent"
         initial={{ scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       />
-      <h2 className="font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
+      <h2 className="rounded-full border border-hairline bg-surface/70 px-5 py-2 font-display text-xs font-semibold uppercase tracking-[0.32em] text-primary shadow-card backdrop-blur md:text-[13px]">
         {children}
       </h2>
       <motion.span
-        className="h-px flex-1 bg-hairline origin-left"
+        className="h-px flex-1 origin-left bg-gradient-to-r from-hairline to-transparent"
         initial={{ scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true }}
@@ -218,133 +221,143 @@ function Header() {
   }, []);
 
   return (
-    <motion.header
-      initial={{ y: -30, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-hairline/60 bg-background/70 backdrop-blur-md shadow-[0_8px_30px_-15px_rgba(0,0,0,0.15)]"
-          : "border-b border-transparent"
-      }`}
-    >
-      <div
-        className={`mx-auto flex max-w-7xl items-center justify-between px-6 transition-all duration-300 ${
-          scrolled ? "h-14 md:h-16" : "h-16 md:h-20"
-        }`}
+    <>
+      <ScrollProgress />
+      <motion.header
+        initial={{ y: -30, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4"
       >
-        <NavLink href="#home" className="flex items-center">
-          <img
-            src="/logo.png"
-            alt="Ecom with Faisal"
-            className="h-9 md:h-11 w-auto object-contain"
-          />
-        </NavLink>
-
-        <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map((n) => {
-            const isActive = active === n.href.replace("#", "");
-            return (
-              <NavLink
-                key={n.href}
-                href={n.href}
-                className={`relative text-sm font-medium transition-colors ${
-                  isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {n.label}
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-active"
-                    className="absolute -bottom-1.5 left-0 right-0 h-0.5 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <NavLink
-            href="#contact"
-            className="hidden text-xs font-semibold tracking-[0.2em] text-foreground/80 transition-colors hover:text-primary md:block"
+        <div
+          className={`mx-auto max-w-6xl rounded-full transition-all duration-500 ${
+            scrolled
+              ? "glass shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]"
+              : "border border-transparent"
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between pl-5 pr-2.5 transition-all duration-300 md:pl-7 md:pr-3 ${
+              scrolled ? "h-14" : "h-16 md:h-[4.5rem]"
+            }`}
           >
-            LET'S TALK
-          </NavLink>
-          <motion.button
-            aria-label="Menu"
-            onClick={() => setOpen((v) => !v)}
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.92 }}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface text-primary transition-colors hover:border-primary hover:shadow-[var(--shadow-glow-sm)] md:hidden"
-          >
-            <Menu size={18} />
-          </motion.button>
-        </div>
-      </div>
-      {open && (
-        <div className="border-t border-hairline bg-background/95 backdrop-blur-xl md:hidden">
-          <nav className="flex flex-col gap-1 px-6 py-4">
-            {NAV.map((n) => {
-              const isActive = active === n.href.replace("#", "");
-              return (
-                <NavLink
-                  key={n.href}
-                  href={n.href}
-                  onClick={() => setOpen(false)}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-surface hover:text-foreground"
-                  }`}
-                >
-                  {n.label}
-                </NavLink>
-              );
-            })}
-            <NavLink
-              href="#contact"
-              onClick={() => setOpen(false)}
-              className="mt-2 rounded-lg bg-primary px-3 py-2 text-center text-sm font-semibold text-primary-foreground"
-            >
-              Let's Talk
+            <NavLink href="#home" className="flex items-center">
+              <img
+                src="/logo.png"
+                alt="Ecom with Faisal"
+                className="h-8 w-auto object-contain md:h-10"
+              />
             </NavLink>
-          </nav>
+
+            <nav className="hidden items-center gap-1 md:flex">
+              {NAV.map((n) => {
+                const isActive = active === n.href.replace("#", "");
+                return (
+                  <NavLink
+                    key={n.href}
+                    href={n.href}
+                    className={`relative isolate rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                      isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {n.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active"
+                        className="absolute inset-0 -z-10 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/25"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <NavLink
+                href="#contact"
+                className="btn-primary hidden rounded-full px-5 py-2.5 text-[11px] font-bold tracking-[0.2em] md:block"
+              >
+                LET'S TALK
+              </NavLink>
+              <motion.button
+                aria-label="Menu"
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.92 }}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface text-primary transition-colors hover:border-primary hover:shadow-[var(--shadow-glow-sm)] md:hidden"
+              >
+                {open ? <X size={18} /> : <Menu size={18} />}
+              </motion.button>
+            </div>
+          </div>
         </div>
-      )}
-    </motion.header>
+
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="glass mx-auto mt-2 max-w-6xl origin-top rounded-3xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] md:hidden"
+            >
+              <nav className="flex flex-col gap-1 p-3">
+                {NAV.map((n) => {
+                  const isActive = active === n.href.replace("#", "");
+                  return (
+                    <NavLink
+                      key={n.href}
+                      href={n.href}
+                      onClick={() => setOpen(false)}
+                      className={`rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
+                        isActive
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-surface hover:text-foreground"
+                      }`}
+                    >
+                      {n.label}
+                    </NavLink>
+                  );
+                })}
+                <NavLink
+                  href="#contact"
+                  onClick={() => setOpen(false)}
+                  className="btn-primary mt-2 rounded-2xl px-4 py-3 text-center text-sm font-semibold"
+                >
+                  Let's Talk
+                </NavLink>
+              </nav>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.header>
+    </>
   );
 }
 
 function Hero() {
   return (
-    <section id="home" className="relative overflow-hidden pt-32 pb-24 scroll-mt-24 md:pt-40 md:pb-32">
-      <div className="pointer-events-none absolute inset-0 vertical-lines opacity-60" />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-primary/15 blur-[120px]"
-        animate={{ y: [0, -30, 0], x: [0, 15, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute right-10 top-24 h-32 w-32 rounded-full bg-accent/25 blur-3xl"
-        animate={{ y: [0, 20, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
+    <section
+      id="home"
+      className="relative overflow-hidden pt-32 pb-20 scroll-mt-24 md:pt-44 md:pb-32"
+    >
+      <div className="aurora pointer-events-none absolute inset-0" />
+      <div className="dot-pattern pointer-events-none absolute inset-0 opacity-50" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-14 px-6 lg:grid-cols-12 lg:gap-8">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-12 lg:gap-8">
         {/* Left copy */}
         <motion.div
           variants={container}
           initial="hidden"
           animate="show"
-          className="lg:col-span-5 lg:pt-6"
+          className="lg:col-span-5"
         >
           <motion.div
             variants={fadeUp}
-            className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/70 px-3 py-1.5 text-xs text-muted-foreground"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-foreground/90 backdrop-blur"
           >
             <motion.span
               animate={{ rotate: [0, 15, -10, 0] }}
@@ -356,22 +369,24 @@ function Hero() {
           </motion.div>
           <motion.h1
             variants={fadeUp}
-            className="mt-5 font-display text-5xl font-extrabold leading-[1.02] tracking-tight md:text-6xl xl:text-7xl"
+            className="mt-6 font-display text-5xl font-extrabold leading-[1.02] tracking-tight md:text-6xl xl:text-7xl"
           >
             Syed M. Faisal Ammar
             <br />
-            <span className="text-gradient-primary">Ecommerce Expert</span>
+            <span className="text-gradient-primary accent-serif text-[1.08em] leading-[1.1]">
+              Ecommerce Expert
+            </span>
           </motion.h1>
           <motion.p
             variants={fadeUp}
-            className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg"
+            className="mt-7 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg"
           >
             Helping e-commerce brands and private label investors generate
-            <span className="text-foreground"> $50K–$300K+/Month </span>
+            <span className="font-semibold text-foreground"> $50K–$300K+/Month </span>
             through precision PPC, automated logistics, and dominant listing
             optimization.
           </motion.p>
-          <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-3">
+          <motion.div variants={fadeUp} className="mt-9 flex flex-wrap items-center gap-3">
             <motion.a
               href="#contact"
               onClick={(e) => {
@@ -379,11 +394,11 @@ function Hero() {
                 scrollToHash("#contact");
               }}
               whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow-sm)] transition-shadow hover:shadow-[var(--shadow-glow)]"
+              whileTap={{ scale: 0.96 }}
+              className="btn-primary group inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-semibold"
             >
               Scale Your Store Now
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </motion.a>
             <motion.a
               href="#contact"
@@ -392,39 +407,43 @@ function Hero() {
                 scrollToHash("#contact");
               }}
               whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/50 px-6 py-3.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-surface"
+              whileTap={{ scale: 0.96 }}
+              className="btn-ghost group inline-flex items-center gap-2 rounded-full px-7 py-4 text-sm font-semibold backdrop-blur"
             >
               Schedule A Call
-              <ArrowRight size={16} />
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </motion.a>
           </motion.div>
         </motion.div>
 
         {/* Center portrait */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
+          initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="relative flex items-center justify-center lg:col-span-4"
         >
           <motion.div
-            className="relative aspect-[3/4] w-full max-w-md"
-            animate={{ y: [0, -12, 0] }}
-            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+            className="relative aspect-[3/4] w-full max-w-sm md:max-w-md"
+            animate={{ y: [0, -10, 0] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
           >
-            {/* Split purple circle */}
-            <div className="absolute inset-x-4 top-8 bottom-8 rounded-full bg-primary/80" />
-            <div className="absolute inset-x-4 top-8 bottom-8 rounded-full bg-background [clip-path:polygon(50%_0,100%_0,100%_100%,50%_100%)]" />
+            {/* Concentric rings + glow */}
+            <div className="absolute -inset-6 rounded-full bg-primary/15 blur-3xl" />
+            <div className="absolute inset-x-0 top-6 bottom-10 rounded-full border border-primary/20" />
+            <div className="absolute inset-x-8 top-14 bottom-16 rounded-full border border-primary/10" />
             {/* Frame */}
-            <div className="absolute inset-x-2 bottom-0 top-16 overflow-hidden rounded-t-[220px] border border-hairline bg-surface">
-              <img
-                src={portrait}
-                alt="Faisal Abdul, Amazon Ecommerce expert"
-                width={912}
-                height={1104}
-                className="h-full w-full object-cover object-top"
-              />
+            <div className="absolute inset-x-2 bottom-0 top-14 rounded-t-[220px] bg-gradient-to-b from-primary/70 via-hairline to-transparent p-[1.5px]">
+              <div className="relative h-full w-full overflow-hidden rounded-t-[219px] bg-surface">
+                <img
+                  src={portrait}
+                  alt="Faisal Abdul, Amazon Ecommerce expert"
+                  width={912}
+                  height={1104}
+                  className="h-full w-full object-cover object-top"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-background/70 to-transparent" />
+              </div>
             </div>
           </motion.div>
         </motion.div>
@@ -436,29 +455,17 @@ function Hero() {
           transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-3"
         >
-          <div className="rounded-3xl border border-hairline bg-surface/70 p-6 backdrop-blur">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-              Track Record
-            </p>
+          <div className="surface-card border-beam rounded-3xl p-6 backdrop-blur">
+            <p className="eyebrow !text-muted-foreground">Track Record</p>
             <div className="mt-5 divide-y divide-hairline">
               <Metric value="$4.5M+" label="Revenue Generated" />
               <Metric value="40+" label="Brands Scaled" />
               <Metric value="8.5x+" label="Average ROAS Achieved" />
             </div>
-            <motion.div
-              className="mt-6 flex items-center gap-2 rounded-2xl border border-primary/20 bg-primary/10 px-3 py-2 text-xs text-foreground/90"
-              animate={{
-                boxShadow: [
-                  "0 0 0 0 color-mix(in oklab, var(--primary) 30%, transparent)",
-                  "0 0 24px 4px color-mix(in oklab, var(--primary) 20%, transparent)",
-                  "0 0 0 0 color-mix(in oklab, var(--primary) 30%, transparent)",
-                ],
-              }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            >
+            <div className="mt-6 flex items-center gap-2 rounded-2xl border border-primary/20 bg-primary/10 px-3.5 py-2.5 text-xs font-medium text-foreground/90">
               <TrendingUp size={14} className="text-primary" />
               Growth-first, retainer-lean
-            </motion.div>
+            </div>
           </div>
         </motion.div>
       </div>
@@ -472,33 +479,32 @@ function Metric({ value, label }: { value: string; label: string }) {
       <div className="font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
         {value}
       </div>
-      <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+        {label}
+      </div>
     </div>
   );
 }
 
 function Marquee() {
   const items = MARQUEE_ITEMS.map((item, i) => (
-    <div key={i} className="flex shrink-0 items-center gap-10 md:gap-12">
-      <div className="flex items-center gap-2.5 whitespace-nowrap md:gap-3">
-        <span className="font-display text-2xl font-extrabold tracking-tight text-primary md:text-3xl">
+    <div key={i} className="flex shrink-0 items-center gap-10 md:gap-14">
+      <div className="flex items-center gap-3 whitespace-nowrap">
+        <span className="font-display text-2xl font-extrabold tracking-tight text-gradient-primary md:text-3xl">
           {item.metric}
         </span>
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground md:text-sm">
+        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground md:text-[13px]">
           {item.label}
         </span>
       </div>
-      <span
-        className="h-2 w-2 shrink-0 rotate-45 bg-primary/70"
-        aria-hidden="true"
-      />
+      <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-primary/60" aria-hidden="true" />
     </div>
   ));
 
   return (
-    <section className="relative overflow-hidden border-y border-hairline bg-background py-4 md:py-5">
-      <div className="relative flex overflow-hidden">
-        <div className="marquee-track items-center gap-10 pr-10 md:gap-12 md:pr-12">
+    <section className="relative overflow-hidden border-y border-hairline bg-surface/40 py-5 md:py-6">
+      <div className="marquee-mask relative flex overflow-hidden">
+        <div className="marquee-track items-center gap-10 pr-10 md:gap-14 md:pr-14">
           {items}
           {items}
         </div>
@@ -511,17 +517,17 @@ function About() {
   return (
     <section id="about" className="relative py-24 scroll-mt-24 md:py-32">
       <SectionLabel>About</SectionLabel>
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 lg:grid-cols-2 lg:gap-16">
-        <Reveal>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
-            What I Do
-          </p>
-          <h2 className="mt-3 font-display text-4xl font-bold leading-tight md:text-5xl">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-6 lg:grid-cols-2 lg:gap-20">
+        <Reveal className="lg:sticky lg:top-32 lg:self-start">
+          <p className="eyebrow">What I Do</p>
+          <h2 className="mt-4 font-display text-4xl font-bold leading-[1.08] md:text-5xl">
             The workflow behind
             <br />
-            <span className="text-gradient-primary">7-figure storefronts.</span>
+            <span className="text-gradient-primary accent-serif text-[1.08em]">
+              7-figure storefronts.
+            </span>
           </h2>
-          <div className="mt-6 space-y-4 text-base leading-relaxed text-muted-foreground">
+          <div className="mt-7 space-y-5 text-base leading-[1.75] text-muted-foreground md:text-[17px]">
             <p>
               I help eCommerce brands and service businesses scale revenue and
               generate high-quality leads using data-driven Meta and Google Ads
@@ -541,10 +547,8 @@ function About() {
 
         <div>
           <Reveal>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
-              Client Results
-            </p>
-            <h3 className="mt-3 font-display text-3xl font-bold md:text-4xl">
+            <p className="eyebrow">Client Results</p>
+            <h3 className="mt-4 font-display text-3xl font-bold leading-tight md:text-4xl">
               What My Clients Say About Results
             </h3>
           </Reveal>
@@ -590,22 +594,25 @@ function About() {
                 variants={fadeUp}
                 whileHover={{ y: -4 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
-                className="rounded-3xl border border-hairline bg-surface/70 p-6 transition-colors hover:border-primary/40 hover:shadow-xl"
+                onPointerMove={spotlightMove}
+                className="surface-card spotlight rounded-3xl p-6 transition-[border-color,box-shadow] duration-300 hover:border-primary/40 hover:shadow-card-hover md:p-7"
               >
-                <Quote size={22} className="text-primary" />
-                <blockquote className="mt-3 text-sm leading-relaxed text-foreground/90">
+                <Quote size={26} className="text-primary/80" />
+                <blockquote className="mt-4 text-[15px] leading-relaxed text-foreground/90">
                   "{t.quote}"
                 </blockquote>
-                <figcaption className="mt-5 flex items-center gap-4 border-t border-hairline pt-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 font-display text-xs font-bold text-primary">
+                <figcaption className="mt-6 flex items-center gap-4 border-t border-hairline pt-5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/30 to-primary/10 font-display text-xs font-bold text-primary ring-1 ring-inset ring-primary/30">
                     {t.initials}
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-sm font-semibold">{t.name}</div>
                     <div className="text-xs text-muted-foreground">{t.role}</div>
                   </div>
-                  <div className="ml-auto text-right">
-                    <div className="font-display text-xl font-bold text-primary">{t.stat}</div>
+                  <div className="ml-auto shrink-0 text-right">
+                    <div className="text-gradient-primary font-display text-xl font-bold">
+                      {t.stat}
+                    </div>
                     <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
                       {t.statLabel}
                     </div>
@@ -630,10 +637,12 @@ function About() {
               <motion.div
                 key={s.v}
                 variants={fadeUp}
-                whileHover={{ scale: 1.04 }}
-                className="rounded-2xl border border-hairline bg-surface/40 p-4 text-center"
+                whileHover={{ y: -3 }}
+                className="surface-card rounded-2xl p-4 text-center"
               >
-                <div className="font-display text-xl font-bold text-foreground">{s.k}</div>
+                <div className="font-display text-xl font-bold text-foreground md:text-2xl">
+                  {s.k}
+                </div>
                 <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
                   {s.v}
                 </div>
@@ -694,18 +703,16 @@ function Services() {
   return (
     <section id="services" className="relative overflow-hidden py-24 scroll-mt-24 md:py-32">
       <SectionLabel>Services</SectionLabel>
-      <div className="pointer-events-none absolute right-0 top-1/4 h-[400px] w-[400px] rounded-full bg-primary/10 blur-[120px]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[480px] aurora opacity-60" />
 
-      <div className="mx-auto max-w-7xl px-6">
+      <div className="relative mx-auto max-w-7xl px-6">
         <Reveal>
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
-                Services
-              </p>
-              <h2 className="mt-3 font-display text-4xl font-bold leading-tight md:text-5xl">
+              <p className="eyebrow">Services</p>
+              <h2 className="mt-4 font-display text-4xl font-bold leading-[1.08] md:text-5xl">
                 Helping Brands Stand Out &amp;{" "}
-                <span className="text-gradient-primary">Scale</span>
+                <span className="text-gradient-primary accent-serif text-[1.08em]">Scale</span>
               </h2>
             </div>
           </div>
@@ -718,38 +725,30 @@ function Services() {
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
         >
-          {SERVICES.map(({ icon: Icon, title, bullets }, i) => (
+          {SERVICES.map(({ icon: Icon, title, bullets }) => (
             <motion.div
               key={title}
               variants={fadeUp}
               whileHover={{ y: -8 }}
               transition={{ type: "spring", stiffness: 260, damping: 22 }}
-              className="group relative overflow-hidden border border-hairline bg-surface/70 p-7 transition-colors duration-500 hover:border-primary/50 hover:bg-surface hover:shadow-2xl"
-              style={{
-                borderRadius:
-                  i === 0
-                    ? "48px 32px 48px 32px"
-                    : i === 1
-                    ? "32px 48px 32px 48px"
-                    : "40px",
-              }}
+              onPointerMove={spotlightMove}
+              className="surface-card spotlight group relative flex overflow-hidden rounded-[28px] p-7 transition-[border-color,box-shadow] duration-500 hover:border-primary/45 hover:shadow-card-hover md:p-8"
             >
-              <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/20 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
-              <div className="relative flex h-full flex-col">
+              <div className="relative flex h-full w-full flex-col">
                 <motion.div
                   whileHover={{ rotate: 8, scale: 1.08 }}
                   transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                  className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary ring-1 ring-inset ring-primary/25"
+                  className="flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/25 to-primary/5 text-primary shadow-[var(--shadow-glow-sm)] ring-1 ring-inset ring-primary/30"
                 >
-                  <Icon size={20} />
+                  <Icon size={22} />
                 </motion.div>
-                <h3 className="mt-6 font-display text-xl font-bold leading-tight text-foreground">
+                <h3 className="mt-7 font-display text-xl font-bold leading-snug text-foreground">
                   {title}
                 </h3>
-                <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
+                <ul className="mt-5 flex-1 space-y-3 text-sm text-muted-foreground">
                   {bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                    <li key={b} className="flex items-start gap-3">
+                      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
                       <span className="text-foreground/90">{b}</span>
                     </li>
                   ))}
@@ -758,9 +757,15 @@ function Services() {
                   href="https://wa.me/923467558646"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-1 self-start text-sm font-medium text-primary transition hover:text-primary/80"
+                  className="group/link mt-7 inline-flex items-center gap-1.5 self-start border-b border-primary/30 pb-0.5 text-sm font-semibold text-primary transition hover:border-primary hover:text-primary"
                 >
-                  Talk to an Expert <span aria-hidden="true">→</span>
+                  Talk to an Expert{" "}
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover/link:translate-x-1"
+                  >
+                    →
+                  </span>
                 </a>
               </div>
             </motion.div>
@@ -811,11 +816,12 @@ function CaseStudy() {
       <div className="mx-auto max-w-7xl px-6">
         <Reveal>
           <div className="max-w-2xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
-              Case Studies
-            </p>
-            <h2 className="mt-3 font-display text-4xl font-bold leading-tight md:text-5xl">
-              Real accounts. <span className="text-gradient-primary">Real receipts.</span>
+            <p className="eyebrow">Case Studies</p>
+            <h2 className="mt-4 font-display text-4xl font-bold leading-[1.08] md:text-5xl">
+              Real accounts.{" "}
+              <span className="text-gradient-primary accent-serif text-[1.08em]">
+                Real receipts.
+              </span>
             </h2>
           </div>
         </Reveal>
@@ -833,71 +839,60 @@ function CaseStudy() {
               variants={fadeUp}
               whileHover={{ y: -6 }}
               transition={{ type: "spring", stiffness: 260, damping: 22 }}
-              className={`group relative overflow-hidden rounded-[32px] border border-hairline bg-surface/70 p-8 md:p-10 hover:shadow-2xl ${
-                i === 0 ? "lg:mt-0" : "lg:mt-12"
-              }`}
+              onPointerMove={spotlightMove}
+              className="surface-card spotlight group relative flex flex-col overflow-hidden rounded-[32px] p-7 transition-[border-color,box-shadow] duration-500 hover:border-primary/40 hover:shadow-card-hover md:p-10"
             >
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
               <div className="flex items-center justify-between">
-                <motion.span
-                  className="relative overflow-hidden rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary"
-                  animate={{
-                    boxShadow: [
-                      "0 0 0 0 color-mix(in oklab, var(--primary) 30%, transparent)",
-                      "0 0 14px 2px color-mix(in oklab, var(--primary) 25%, transparent)",
-                      "0 0 0 0 color-mix(in oklab, var(--primary) 30%, transparent)",
-                    ],
-                  }}
-                  transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-                >
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
                   {c.tag}
-                </motion.span>
-                <span className="text-xs text-muted-foreground">Case 0{i + 1}</span>
+                </span>
+                <span className="text-xs font-medium tracking-wider text-muted-foreground">
+                  Case 0{i + 1}
+                </span>
               </div>
 
-              <h3 className="mt-6 font-display text-2xl font-bold leading-tight md:text-3xl">
+              <h3 className="mt-7 font-display text-2xl font-bold leading-tight md:text-3xl">
                 {c.title}
               </h3>
 
-              <div className="mt-6 space-y-5 text-sm">
+              <div className="mt-7 space-y-6 text-sm">
                 <Block label="Problem" value={c.problem} />
                 <Block label="Strategy" value={c.strategy} />
               </div>
 
-              <div className="mt-8 rounded-2xl border border-primary/25 bg-primary/10 p-5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">
-                  Result
-                </p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <div className="font-display text-4xl font-extrabold text-foreground">
+              <div className="mt-8 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 to-primary/5 p-5 md:p-6">
+                <p className="eyebrow">Result</p>
+                <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <div className="text-gradient-primary font-display text-4xl font-extrabold md:text-5xl">
                     {c.result}
                   </div>
-                  <div className="text-[10px] font-medium leading-none text-muted-foreground">
-                    {c.resultSub}
-                  </div>
+                  <div className="text-xs font-medium text-muted-foreground">{c.resultSub}</div>
                 </div>
               </div>
 
               <div className="mt-6 grid grid-cols-3 gap-3 border-t border-hairline pt-6">
                 {c.stats.map((s) => (
                   <div key={s.v}>
-                    <div className="font-display text-lg font-bold text-foreground">{s.k}</div>
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <div className="font-display text-lg font-bold text-foreground md:text-xl">
+                      {s.k}
+                    </div>
+                    <div className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
                       {s.v}
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-8">
+              <div className="mt-auto pt-8">
                 <Link
                   to="/case-study/$id"
                   params={{ id: `0${i + 1}` }}
-                  className="group/btn inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground hover:shadow-glow-sm"
+                  className="group/btn btn-ghost inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-primary hover:!bg-primary hover:text-primary-foreground"
                 >
                   Learn more
-                  <ArrowRight className="h-4 w-4 transition group-hover/btn:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4 transition group-hover/btn:translate-x-1" />
                 </Link>
               </div>
             </motion.article>
@@ -911,10 +906,10 @@ function CaseStudy() {
 function Block({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.25em] text-primary/80">
         {label}
       </div>
-      <p className="mt-1.5 leading-relaxed text-foreground/85">{value}</p>
+      <p className="mt-2 leading-relaxed text-foreground/85">{value}</p>
     </div>
   );
 }
@@ -1026,19 +1021,17 @@ function Contact() {
   return (
     <section id="contact" className="relative overflow-hidden py-24 scroll-mt-24 md:py-32">
       <SectionLabel>Contact</SectionLabel>
-      <div className="pointer-events-none absolute -left-32 bottom-0 h-[500px] w-[500px] rounded-full bg-primary/10 blur-[140px]" />
+      <div className="aurora pointer-events-none absolute inset-x-0 bottom-0 h-[520px] opacity-60" />
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 lg:grid-cols-2 lg:gap-16">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 lg:grid-cols-2 lg:gap-16">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
-            Get In Touch
-          </p>
-          <h2 className="mt-3 font-display text-4xl font-bold leading-[1.05] md:text-6xl">
+          <p className="eyebrow">Get In Touch</p>
+          <h2 className="mt-4 font-display text-4xl font-bold leading-[1.05] md:text-6xl">
             Let's Scale Your
             <br />
-            <span className="text-gradient-primary">Business</span>
+            <span className="text-gradient-primary accent-serif text-[1.08em]">Business</span>
           </h2>
-          <p className="mt-6 max-w-md text-base text-muted-foreground">
+          <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
             Book a free strategy call and discover how we can increase your
             revenue or generate consistent, high-quality leads using custom
             distribution strategies.
@@ -1060,7 +1053,7 @@ function Contact() {
               href="https://www.linkedin.com/in/faisal-ammar-ppc-expert/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-surface text-foreground/80 transition-all hover:border-primary hover:text-primary"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface text-foreground/80 transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary hover:shadow-[var(--shadow-glow-sm)]"
             >
               <Linkedin size={16} />
             </a>
@@ -1069,7 +1062,7 @@ function Contact() {
               href="https://wa.me/message/LRNRODZZFXCFD1"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-surface text-foreground/80 transition-all hover:border-primary hover:text-primary"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface text-foreground/80 transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary hover:shadow-[var(--shadow-glow-sm)]"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -1088,7 +1081,7 @@ function Contact() {
           action="https://formspree.io/f/xojgpoqk"
           method="POST"
           onSubmit={onSubmit}
-          className="rounded-[32px] border border-hairline bg-surface/80 p-8 backdrop-blur md:p-10"
+          className="surface-card border-beam rounded-[32px] p-7 backdrop-blur sm:p-8 md:p-10"
         >
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <Field label="Full Name" name="name" placeholder="Your name" required />
@@ -1103,23 +1096,27 @@ function Contact() {
             <Field label="Subject" name="subject" placeholder="How can I help?" />
           </div>
           <div className="mt-5">
-            <label className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+            <label
+              htmlFor="contact-message"
+              className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground"
+            >
               Message
             </label>
             <textarea
+              id="contact-message"
               name="message"
               rows={5}
               required
               placeholder="Write message"
-              className="mt-2 w-full resize-none rounded-2xl border border-hairline bg-background/60 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="mt-2 w-full resize-none rounded-2xl border border-hairline bg-background/60 px-4 py-3.5 text-sm text-foreground shadow-inner transition placeholder:text-muted-foreground/50 hover:border-hairline/80 focus:border-primary focus:bg-background focus:outline-none focus:ring-4 focus:ring-primary/15"
             />
           </div>
           <motion.button
             type="submit"
             disabled={loading}
             whileHover={{ y: loading ? 0 : -2 }}
-            whileTap={{ scale: loading ? 1 : 0.96 }}
-            className="group mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow-sm)] transition-shadow hover:shadow-[var(--shadow-glow)] disabled:opacity-70"
+            whileTap={{ scale: loading ? 1 : 0.97 }}
+            className="btn-primary group mt-6 flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70"
           >
             {loading ? (
               <>
@@ -1149,15 +1146,15 @@ function ContactRow({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-hairline bg-surface/50 p-4">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-inset ring-primary/25">
+    <div className="surface-card flex items-center gap-4 rounded-2xl p-4 transition-colors hover:border-primary/40">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/25 to-primary/5 text-primary ring-1 ring-inset ring-primary/30">
         <Icon size={18} />
       </div>
-      <div>
+      <div className="min-w-0">
         <div className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
           {label}
         </div>
-        <div className="mt-0.5 text-sm font-medium text-foreground">{value}</div>
+        <div className="mt-1 break-words text-sm font-medium text-foreground">{value}</div>
       </div>
     </div>
   );
@@ -1176,17 +1173,22 @@ function Field({
   type?: string;
   required?: boolean;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+      <label
+        htmlFor={id}
+        className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground"
+      >
         {label}
       </label>
       <input
+        id={id}
         name={name}
         type={type}
         required={required}
         placeholder={placeholder}
-        className="mt-2 w-full rounded-2xl border border-hairline bg-background/60 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+        className="mt-2 w-full rounded-2xl border border-hairline bg-background/60 px-4 py-3.5 text-sm text-foreground shadow-inner transition placeholder:text-muted-foreground/50 hover:border-hairline/80 focus:border-primary focus:bg-background focus:outline-none focus:ring-4 focus:ring-primary/15"
       />
     </div>
   );
@@ -1194,17 +1196,18 @@ function Field({
 
 function Footer() {
   return (
-    <footer className="border-t border-hairline bg-background">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-6 py-10">
-        <div className="font-display text-sm font-bold">
-          <span className="text-primary">Ecommerce</span>withFaisal
+    <footer className="relative border-t border-hairline bg-background">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-7 px-6 py-12">
+        <div className="font-display text-lg font-bold tracking-tight">
+          <span className="text-gradient-primary">Ecommerce</span>withFaisal
         </div>
-        <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        <nav className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           {NAV.map((n) => (
             <NavLink
               key={n.href}
               href={n.href}
-              className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
+              className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-primary"
             >
               {n.label}
             </NavLink>

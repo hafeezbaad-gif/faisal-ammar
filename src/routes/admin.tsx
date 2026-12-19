@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2, Mail, MailOpen, Trash2, LogOut, RefreshCw, X } from "lucide-react";
+import { spotlightMove } from "@/components/fx/spotlight";
 
 type Submission = {
   id: string;
@@ -48,8 +49,8 @@ function AdminPage() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="animate-spin text-primary" />
+      <div className="aurora flex min-h-screen items-center justify-center">
+        <Loader2 className="animate-spin text-primary drop-shadow-[0_0_12px_var(--primary)]" />
       </div>
     );
   }
@@ -73,13 +74,14 @@ function SignIn() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
+    <div className="aurora animate-page-in relative flex min-h-screen items-center justify-center overflow-hidden px-6">
+      <div className="dot-pattern pointer-events-none absolute inset-0 opacity-50" aria-hidden />
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-md rounded-[32px] border border-hairline bg-surface/80 p-8 backdrop-blur"
+        className="surface-card border-beam relative w-full max-w-md rounded-[32px] p-8 backdrop-blur sm:p-10"
       >
-        <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">Admin</p>
-        <h1 className="mt-3 font-display text-3xl font-bold">Sign In</h1>
+        <p className="eyebrow">Admin</p>
+        <h1 className="mt-4 font-display text-3xl font-bold">Sign In</h1>
         <div className="mt-8 space-y-5">
           <label className="block">
             <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
@@ -89,7 +91,7 @@ function SignIn() {
               name="email"
               type="email"
               required
-              className="mt-2 w-full rounded-2xl border border-hairline bg-background/60 px-4 py-3 text-sm outline-none transition focus:border-primary"
+              className="mt-2 w-full rounded-2xl border border-hairline bg-background/60 px-4 py-3.5 text-sm shadow-inner outline-none transition placeholder:text-muted-foreground/50 focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/15"
             />
           </label>
           <label className="block">
@@ -100,14 +102,14 @@ function SignIn() {
               name="password"
               type="password"
               required
-              className="mt-2 w-full rounded-2xl border border-hairline bg-background/60 px-4 py-3 text-sm outline-none transition focus:border-primary"
+              className="mt-2 w-full rounded-2xl border border-hairline bg-background/60 px-4 py-3.5 text-sm shadow-inner outline-none transition placeholder:text-muted-foreground/50 focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/15"
             />
           </label>
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+          className="btn-primary mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading && <Loader2 size={16} className="animate-spin" />}
           Sign In
@@ -166,11 +168,11 @@ function Inbox() {
   const unread = rows.filter((r) => !r.is_read).length;
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-5xl px-6 py-16">
+    <div className="animate-page-in mx-auto min-h-screen w-full max-w-5xl px-4 py-12 sm:px-6 md:py-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">Admin</p>
-          <h1 className="mt-2 font-display text-4xl font-bold">Contact Messages</h1>
+          <p className="eyebrow">Admin</p>
+          <h1 className="mt-3 font-display text-3xl font-bold md:text-4xl">Contact Messages</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {rows.length} total · {unread} unread
           </p>
@@ -178,13 +180,13 @@ function Inbox() {
         <div className="flex gap-3">
           <button
             onClick={() => void load()}
-            className="inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-2 text-sm transition hover:border-primary hover:text-primary"
+            className="btn-ghost inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium hover:text-primary"
           >
             <RefreshCw size={14} /> Refresh
           </button>
           <button
             onClick={() => void supabase.auth.signOut()}
-            className="inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-2 text-sm transition hover:border-primary hover:text-primary"
+            className="btn-ghost inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium hover:text-primary"
           >
             <LogOut size={14} /> Sign out
           </button>
@@ -192,16 +194,35 @@ function Inbox() {
       </div>
 
       <div className="mt-10 space-y-3">
-        {loading && <Loader2 className="animate-spin text-primary" />}
+        {loading &&
+          [0, 1, 2].map((n) => (
+            <div key={n} className="surface-card flex items-center gap-4 rounded-2xl p-5">
+              <div className="min-w-0 flex-1 space-y-3">
+                <div className="skeleton h-4 w-1/3 rounded-full" />
+                <div className="skeleton h-3 w-3/4 rounded-full" />
+                <div className="skeleton h-3 w-1/2 rounded-full" />
+              </div>
+              <div className="skeleton h-9 w-9 rounded-full" />
+              <div className="skeleton h-9 w-9 rounded-full" />
+            </div>
+          ))}
         {!loading && rows.length === 0 && (
-          <p className="text-sm text-muted-foreground">No messages yet.</p>
+          <div className="surface-card flex flex-col items-center gap-4 rounded-3xl px-6 py-16 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/25 to-primary/5 text-primary ring-1 ring-inset ring-primary/30">
+              <MailOpen size={22} />
+            </div>
+            <p className="text-sm text-muted-foreground">No messages yet.</p>
+          </div>
         )}
         {rows.map((row) => (
           <div
             key={row.id}
-            className={`flex flex-wrap items-center gap-4 rounded-2xl border p-5 transition ${
-              row.is_read ? "border-hairline bg-surface/50" : "border-primary/40 bg-surface"
+            className={`spotlight flex flex-wrap items-center gap-4 rounded-2xl border p-5 transition-[border-color,box-shadow,background-color] duration-300 hover:shadow-card-hover ${
+              row.is_read
+                ? "border-hairline bg-surface/50 hover:border-hairline"
+                : "border-primary/40 bg-surface shadow-[inset_3px_0_0_0_var(--primary)]"
             }`}
+            onPointerMove={spotlightMove}
           >
             <button onClick={() => void openRow(row)} className="min-w-0 flex-1 text-left">
               <div className="flex items-center gap-2">
@@ -224,14 +245,14 @@ function Inbox() {
               <button
                 aria-label={row.is_read ? "Mark unread" : "Mark read"}
                 onClick={() => void toggleRead(row)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline transition hover:border-primary hover:text-primary"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline transition hover:border-primary hover:bg-primary/10 hover:text-primary"
               >
                 {row.is_read ? <Mail size={15} /> : <MailOpen size={15} />}
               </button>
               <button
                 aria-label="Delete"
                 onClick={() => void remove(row)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline transition hover:border-destructive hover:text-destructive"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline transition hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 size={15} />
               </button>
@@ -242,11 +263,11 @@ function Inbox() {
 
       {active && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm duration-200 sm:p-6"
           onClick={() => setActive(null)}
         >
           <div
-            className="max-h-[80vh] w-full max-w-xl overflow-y-auto rounded-[28px] border border-hairline bg-surface p-8"
+            className="surface-card animate-in fade-in zoom-in-95 max-h-[80vh] w-full max-w-xl overflow-y-auto rounded-[28px] p-6 duration-200 sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
@@ -263,7 +284,7 @@ function Inbox() {
               <button
                 aria-label="Close"
                 onClick={() => setActive(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline transition hover:border-primary hover:text-primary"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline transition hover:border-primary hover:bg-primary/10 hover:text-primary"
               >
                 <X size={15} />
               </button>

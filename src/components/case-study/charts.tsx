@@ -59,7 +59,7 @@ export function LineChart({
           x2={w - pad.r}
           y1={pad.t + t * (h - pad.t - pad.b)}
           y2={pad.t + t * (h - pad.t - pad.b)}
-          stroke="#263A66"
+          stroke="#2A3A5F"
           strokeWidth={1}
           strokeDasharray="3 4"
           opacity={0.5}
@@ -74,7 +74,7 @@ export function LineChart({
             y={pad.t + t * (h - pad.t - pad.b) + 4}
             textAnchor="end"
             fontSize="10"
-            fill="#E5E5E5"
+            fill="#A9B3C9"
             opacity={0.6}
           >
             {prefix}
@@ -91,7 +91,7 @@ export function LineChart({
             y={h - 8}
             textAnchor="middle"
             fontSize="10"
-            fill="#E5E5E5"
+            fill="#A9B3C9"
             opacity={0.55}
           >
             {p.month}
@@ -162,7 +162,7 @@ export function BarChart({
           x2={w - pad.r}
           y1={pad.t + t * (h - pad.t - pad.b)}
           y2={pad.t + t * (h - pad.t - pad.b)}
-          stroke="#263A66"
+          stroke="#2A3A5F"
           strokeDasharray="3 4"
           opacity={0.5}
         />
@@ -174,7 +174,7 @@ export function BarChart({
           y={pad.t + t * (h - pad.t - pad.b) + 4}
           textAnchor="end"
           fontSize="10"
-          fill="#E5E5E5"
+          fill="#A9B3C9"
           opacity={0.6}
         >
           {Math.round(max - t * max)}
@@ -201,7 +201,7 @@ export function BarChart({
               x={x + bw / 2}
               y={h - 8}
               fontSize="10"
-              fill="#E5E5E5"
+              fill="#A9B3C9"
               opacity={0.55}
               textAnchor="middle"
             >
@@ -237,7 +237,7 @@ export function DonutChart({
           cx={cx}
           cy={cy}
           r={r}
-          stroke="#263A66"
+          stroke="#2A3A5F"
           strokeWidth={stroke}
           fill="none"
           opacity={0.35}
