@@ -128,11 +128,11 @@ export const CASE_STUDIES: CaseStudy[] = [
       { month: "W12", value: 23 },
     ],
     budget: [
-      { label: "Exact Match Ranking", value: 42, color: "#FCA311" },
-      { label: "Product Targeting", value: 22, color: "#FFB947" },
-      { label: "Brand Defense", value: 14, color: "#FFD08A" },
-      { label: "Auto Discovery", value: 12, color: "#5B7BC7" },
-      { label: "Sponsored Display", value: 10, color: "#263A66" },
+      { label: "Exact Match Ranking", value: 42, color: "#10b981" },
+      { label: "Product Targeting", value: 22, color: "#34d399" },
+      { label: "Brand Defense", value: 14, color: "#6ee7b7" },
+      { label: "Auto Discovery", value: 12, color: "#38a169" },
+      { label: "Sponsored Display", value: 10, color: "#223a31" },
     ],
     campaigns: [
       { name: "SP · Exact · Hero KW", type: "Sponsored Products", spend: "$4,120", sales: "$24,800", acos: "16.6%", roas: "6.0x" },
@@ -274,11 +274,11 @@ export const CASE_STUDIES: CaseStudy[] = [
       { month: "W10", value: 23 },
     ],
     budget: [
-      { label: "Exact Match Winners", value: 38, color: "#FCA311" },
-      { label: "Sponsored Brands Video", value: 24, color: "#FFB947" },
-      { label: "Competitor PAT", value: 18, color: "#FFD08A" },
-      { label: "Category PAT", value: 12, color: "#5B7BC7" },
-      { label: "Auto Discovery", value: 8, color: "#263A66" },
+      { label: "Exact Match Winners", value: 38, color: "#10b981" },
+      { label: "Sponsored Brands Video", value: 24, color: "#34d399" },
+      { label: "Competitor PAT", value: 18, color: "#6ee7b7" },
+      { label: "Category PAT", value: 12, color: "#38a169" },
+      { label: "Auto Discovery", value: 8, color: "#223a31" },
     ],
     campaigns: [
       { name: "SP · Exact · Winner Set", type: "Sponsored Products", spend: "$6,240", sales: "$32,900", acos: "19.0%", roas: "5.3x" },
